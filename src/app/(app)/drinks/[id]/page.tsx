@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AiNotes } from "@/components/AiNotes";
 import { CupVisual, LayerLegend } from "@/components/CupVisual";
 import { DeleteButton } from "@/components/DeleteButton";
-import { btnPrimary, card } from "@/components/ui";
+import { btnPrimary, btnSecondary, card } from "@/components/ui";
 import { getDrink } from "@/lib/data";
 import { formatGrams, getBaseDrink, toLayers, totalGrams } from "@/lib/drinks/catalog";
 import { requireUser } from "@/lib/session";
@@ -36,6 +36,9 @@ export default async function DrinkPage({ params }: { params: Promise<{ id: stri
         <div className="flex items-start gap-2">
           <Link href={`/drinks/${drink.id}/edit`} className={btnPrimary}>
             Edit in builder
+          </Link>
+          <Link href={`/drinks/${drink.id}/remix`} className={btnSecondary}>
+            Remix
           </Link>
           <DeleteButton kind="drink" id={drink.id} name={drink.name} redirectTo="/drinks" />
         </div>

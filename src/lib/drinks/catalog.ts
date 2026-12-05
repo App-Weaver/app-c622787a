@@ -78,7 +78,7 @@ export const BASE_DRINKS: BaseDrinkDef[] = [
     key: "latte",
     label: "Latte",
     description: "Espresso with lots of steamed milk and a thin foam cap.",
-    vessel: "glass",
+    vessel: "mug",
     ingredients: [
       { type: "espresso", grams: 36 },
       { type: "milk", grams: 220 },

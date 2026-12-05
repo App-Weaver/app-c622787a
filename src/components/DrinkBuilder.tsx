@@ -25,7 +25,7 @@ import { btnPrimary, btnSecondary, card, input } from "./ui";
 
 export type BuilderSyrup = { id: string; name: string };
 
-type Initial = { id: string; name: string; baseDrink: string; components: DrinkComponent[] };
+type Initial = { id?: string; name: string; baseDrink: string; components: DrinkComponent[] };
 
 function baseComponents(key: string, prefix: string): DrinkComponent[] {
   return getBaseDrink(key).ingredients.map((ing, i) => ({
@@ -355,7 +355,7 @@ export function DrinkBuilder({ syrups, initial }: { syrups: BuilderSyrup[]; init
             </p>
           )}
           <button type="submit" disabled={saving} className={`${btnPrimary} w-full`}>
-            {saving ? "Saving…" : initial ? "Save changes" : "Save Drink"}
+            {saving ? "Saving…" : initial?.id ? "Save changes" : "Save Drink"}
           </button>
         </form>
 

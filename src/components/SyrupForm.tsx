@@ -9,7 +9,7 @@ import { btnPrimary, btnSecondary, card, input } from "./ui";
 type Row = { key: string; name: string; grams: number };
 type Step = { key: string; text: string };
 
-export type SyrupFormValue = { id: string; name: string; ingredients: { name: string; grams: number }[]; steps: string[] };
+export type SyrupFormValue = { id?: string; name: string; ingredients: { name: string; grams: number }[]; steps: string[] };
 
 export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
   const router = useRouter();
@@ -181,7 +181,7 @@ export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
       )}
       <div className="flex gap-2">
         <button type="submit" className={btnPrimary} disabled={saving}>
-          {saving ? "Saving…" : initial ? "Save changes" : "Save syrup"}
+          {saving ? "Saving…" : initial?.id ? "Save changes" : "Save syrup"}
         </button>
         <button type="button" className={btnSecondary} onClick={() => router.back()}>
           Cancel

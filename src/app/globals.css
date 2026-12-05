@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-roast-50: #fbf7f2;
+  --color-roast-100: #f3eadf;
+  --color-roast-200: #e5d3bd;
+  --color-roast-300: #d0b291;
+  --color-roast-500: #9a6b44;
+  --color-roast-600: #7d5232;
+  --color-roast-700: #5f3c24;
+  --color-roast-900: #2e1c11;
+}
+
+body {
+  background: var(--color-roast-50);
+  color: var(--color-roast-900);
+}
+
+input[type="range"] {
+  accent-color: var(--color-roast-600);
+}

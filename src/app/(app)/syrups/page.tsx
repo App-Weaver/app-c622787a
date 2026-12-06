@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { SparklesIcon } from "@/components/SparklesIcon";
 import { btnPrimary, btnSecondary } from "@/components/ui";
 import { listSyrups } from "@/lib/data";
-import { formatGrams, syrupColor } from "@/lib/drinks/catalog";
+import { formatGrams } from "@/lib/drinks/catalog";
 import { requireUser } from "@/lib/session";
 
 export const metadata = { title: "My Syrups · Brewprint" };
@@ -17,11 +18,12 @@ export default async function SyrupsPage() {
           <p className="text-sm text-roast-600">Your personal ingredient database of homemade syrups.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/syrups/import" className={btnSecondary}>
-            AI import
-          </Link>
           <Link href="/syrups/new" className={btnPrimary}>
             + New syrup
+          </Link>
+          <Link href="/syrups/import" className={btnSecondary} aria-label="Import a syrup recipe with AI">
+            <SparklesIcon className="h-4 w-4 text-amber-600" />
+            Import
           </Link>
         </div>
       </div>
@@ -42,7 +44,7 @@ export default async function SyrupsPage() {
               className="group rounded-2xl border border-roast-200 bg-white p-5 shadow-sm transition hover:shadow-md"
             >
               <div className="flex items-center gap-3">
-                <span className="h-8 w-8 rounded-full border border-black/10" style={{ background: syrupColor(s.id) }} />
+                <span className="h-8 w-8 rounded-full border border-black/10" style={{ background: s.color }} />
                 <h2 className="font-semibold group-hover:underline">{s.name}</h2>
               </div>
               <p className="mt-3 line-clamp-2 text-sm text-roast-600">

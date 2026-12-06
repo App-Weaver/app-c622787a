@@ -29,6 +29,10 @@ export const migrations = [
       `CREATE INDEX IF NOT EXISTS drinks_user_updated_idx ON drinks (user_id, updated_at DESC)`,
     ],
   },
+  {
+    id: "0002_syrup_color",
+    statements: [`ALTER TABLE syrups ADD COLUMN IF NOT EXISTS color text`],
+  },
 ];
 
 /**

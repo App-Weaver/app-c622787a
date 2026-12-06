@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SparklesIcon } from "./SparklesIcon";
 import { SyrupForm, type SyrupFormValue } from "./SyrupForm";
 import { btnPrimary, btnSecondary, card, input } from "./ui";
 
@@ -101,6 +102,7 @@ export function SyrupImport() {
           disabled={state.kind === "loading" || blocked || !text.trim()}
           className={btnPrimary}
         >
+          <SparklesIcon className="h-4 w-4" />
           {state.kind === "loading" ? "Reading recipe…" : "Import with AI"}
         </button>
       </div>

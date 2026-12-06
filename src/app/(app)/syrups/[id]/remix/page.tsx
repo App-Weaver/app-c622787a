@@ -23,6 +23,7 @@ export default async function RemixSyrupPage({ params }: { params: Promise<{ id:
       <SyrupForm
         initial={{
           name: `${syrup.name} remix`.slice(0, 80),
+          color: syrup.color,
           ingredients: syrup.ingredients,
           steps: syrup.steps,
         }}

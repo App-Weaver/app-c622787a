@@ -176,6 +176,8 @@ export function getBaseDrink(key: string): BaseDrinkDef {
 
 export const SYRUP_COLORS = ["#b5651d", "#9c3d2e", "#c98b2b", "#7a4b8c", "#a8552a", "#d1a054", "#6f8b3a", "#c2506a"];
 
+export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
 export function syrupColor(seed: string): string {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
@@ -191,6 +193,7 @@ export type DrinkComponent = {
   grams: number;
   syrupId?: string;
   toppingKey?: string;
+  color?: string;
 };
 
 export type Layer = {
@@ -212,7 +215,7 @@ export function toLayers(components: DrinkComponent[]): Layer[] {
           id: c.id,
           label: c.label,
           grams: c.grams,
-          color: syrupColor(c.syrupId ?? c.label),
+          color: c.color && HEX_COLOR.test(c.color) ? c.color : syrupColor(c.syrupId ?? c.label),
           texture: "syrup",
           rank: SYRUP_RANK,
           index,

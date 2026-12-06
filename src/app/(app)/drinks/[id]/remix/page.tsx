@@ -27,7 +27,7 @@ export default async function RemixDrinkPage({ params }: { params: Promise<{ id:
         Tweak anything below and save it as a new drink. The original stays unchanged.
       </p>
       <DrinkBuilder
-        syrups={syrups.map((s) => ({ id: s.id, name: s.name }))}
+        syrups={syrups.map((s) => ({ id: s.id, name: s.name, color: s.color }))}
         initial={{ name, baseDrink: drink.baseDrink, components }}
       />
     </div>

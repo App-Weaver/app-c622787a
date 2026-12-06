@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { saveSyrupAction } from "@/app/actions/syrups";
-import { formatGrams } from "@/lib/drinks/catalog";
+import { formatGrams, SYRUP_COLORS } from "@/lib/drinks/catalog";
 import { btnPrimary, btnSecondary, card, input } from "./ui";
 
 type Row = { key: string; name: string; grams: number };
 type Step = { key: string; text: string };
 
-export type SyrupFormValue = { id?: string; name: string; ingredients: { name: string; grams: number }[]; steps: string[] };
+export type SyrupFormValue = { id?: string; name: string; color?: string; ingredients: { name: string; grams: number }[]; steps: string[] };
 
 export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
   const router = useRouter();
@@ -17,6 +17,7 @@ export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
   const key = () => `k${counter.current++}`;
 
   const [name, setName] = useState(initial?.name ?? "");
+  const [color, setColor] = useState(initial?.color ?? SYRUP_COLORS[0]);
   const [rows, setRows] = useState<Row[]>(
     initial?.ingredients.map((i, idx) => ({ key: `i${idx}`, ...i })) ?? [
       { key: "i0", name: "Sugar", grams: 200 },
@@ -47,6 +48,7 @@ export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
     setSaving(true);
     const result = await saveSyrupAction(initial?.id ?? null, {
       name,
+      color,
       ingredients: rows.map((r) => ({ name: r.name, grams: r.grams })),
       steps: steps.map((s) => s.text).filter((t) => t.trim()),
     });
@@ -73,6 +75,41 @@ export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
             maxLength={80}
           />
         </label>
+        <fieldset className="mt-4">
+          <legend className="text-sm font-medium">Color</legend>
+          <p className="text-xs text-roast-600">Used for this syrup&apos;s layer in every drink.</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {SYRUP_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setColor(c)}
+                aria-label={`Color ${c}`}
+                aria-pressed={color.toLowerCase() === c}
+                className={`h-8 w-8 rounded-full border border-black/10 transition ${
+                  color.toLowerCase() === c ? "ring-2 ring-roast-700 ring-offset-2" : "hover:scale-110"
+                }`}
+                style={{ background: c }}
+              />
+            ))}
+            <label
+              className={`relative grid h-8 w-8 cursor-pointer place-items-center overflow-hidden rounded-full border border-dashed border-roast-400 text-xs text-roast-600 ${
+                SYRUP_COLORS.includes(color.toLowerCase()) ? "" : "ring-2 ring-roast-700 ring-offset-2"
+              }`}
+              style={SYRUP_COLORS.includes(color.toLowerCase()) ? undefined : { background: color }}
+              title="Custom color"
+            >
+              {SYRUP_COLORS.includes(color.toLowerCase()) && "+"}
+              <input
+                type="color"
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+                className="absolute inset-0 cursor-pointer opacity-0"
+                aria-label="Custom color"
+              />
+            </label>
+          </div>
+        </fieldset>
       </section>
 
       <section className={`${card} p-5`}>
@@ -136,8 +173,8 @@ export function SyrupForm({ initial }: { initial?: SyrupFormValue }) {
                 {idx + 1}
               </span>
               <textarea
-                className={`${input} min-h-[44px]`}
-                rows={2}
+                className={`${input} min-h-[96px] resize-y leading-relaxed`}
+                rows={4}
                 value={step.text}
                 maxLength={500}
                 placeholder="Describe this step"

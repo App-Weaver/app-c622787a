@@ -23,7 +23,7 @@ import { AiNotes } from "./AiNotes";
 import { CupVisual, LayerLegend } from "./CupVisual";
 import { btnPrimary, btnSecondary, card, input } from "./ui";
 
-export type BuilderSyrup = { id: string; name: string };
+export type BuilderSyrup = { id: string; name: string; color: string };
 
 type Initial = { id?: string; name: string; baseDrink: string; components: DrinkComponent[] };
 
@@ -49,7 +49,7 @@ const SLIDER_MAX: Record<DrinkComponent["type"], number> = {
 };
 
 function swatch(c: DrinkComponent): string {
-  if (c.type === "syrup") return syrupColor(c.syrupId ?? c.label);
+  if (c.type === "syrup") return c.color ?? syrupColor(c.syrupId ?? c.label);
   if (c.type === "topping") return (getTopping(c.toppingKey) ?? CUSTOM_TOPPING).color;
   return BASE_INGREDIENTS[c.type].color;
 }
@@ -99,7 +99,7 @@ export function DrinkBuilder({ syrups, initial }: { syrups: BuilderSyrup[]; init
     if (!syrup || !(syrupGrams > 0)) return;
     setComponents((prev) => [
       ...prev,
-      { id: nextId(), type: "syrup", label: syrup.name, grams: syrupGrams, syrupId: syrup.id },
+      { id: nextId(), type: "syrup", label: syrup.name, grams: syrupGrams, syrupId: syrup.id, color: syrup.color },
     ]);
   }
 

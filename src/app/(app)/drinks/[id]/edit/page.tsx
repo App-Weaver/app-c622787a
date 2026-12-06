@@ -19,7 +19,7 @@ export default async function EditDrinkPage({ params }: { params: Promise<{ id: 
       </Link>
       <h1 className="mt-2 mb-6 text-3xl font-semibold tracking-tight">Edit “{drink.name}”</h1>
       <DrinkBuilder
-        syrups={syrups.map((s) => ({ id: s.id, name: s.name }))}
+        syrups={syrups.map((s) => ({ id: s.id, name: s.name, color: s.color }))}
         initial={{ id: drink.id, name: drink.name, baseDrink: drink.baseDrink, components: drink.components }}
       />
     </div>

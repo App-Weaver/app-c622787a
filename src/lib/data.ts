@@ -1,11 +1,12 @@
 import "server-only";
 import { query } from "@/lib/db";
 import type { DrinkInput, SyrupInput } from "@/lib/validation";
-import type { DrinkComponent } from "@/lib/drinks/catalog";
+import { HEX_COLOR, syrupColor, type DrinkComponent } from "@/lib/drinks/catalog";
 
 export type Syrup = {
   id: string;
   name: string;
+  color: string;
   ingredients: { name: string; grams: number }[];
   steps: string[];
   updatedAt: string;
@@ -19,13 +20,14 @@ export type Drink = {
   updatedAt: string;
 };
 
-type SyrupRow = { id: string; name: string; ingredients: unknown; steps: unknown; updated_at: string | Date };
+type SyrupRow = { id: string; name: string; color: string | null; ingredients: unknown; steps: unknown; updated_at: string | Date };
 type DrinkRow = { id: string; name: string; base_drink: string; components: unknown; updated_at: string | Date };
 
 function toSyrup(row: SyrupRow): Syrup {
   return {
     id: row.id,
     name: row.name,
+    color: row.color && HEX_COLOR.test(row.color) ? row.color : syrupColor(row.id),
     ingredients: Array.isArray(row.ingredients) ? (row.ingredients as Syrup["ingredients"]) : [],
     steps: Array.isArray(row.steps) ? (row.steps as string[]) : [],
     updatedAt: new Date(row.updated_at).toISOString(),
@@ -44,7 +46,7 @@ function toDrink(row: DrinkRow): Drink {
 
 export async function listSyrups(userId: string): Promise<Syrup[]> {
   const rows = await query<SyrupRow>(
-    `SELECT id, name, ingredients, steps, updated_at FROM syrups WHERE user_id = $1 ORDER BY lower(name)`,
+    `SELECT id, name, color, ingredients, steps, updated_at FROM syrups WHERE user_id = $1 ORDER BY lower(name)`,
     [userId],
   );
   return rows.map(toSyrup);
@@ -52,7 +54,7 @@ export async function listSyrups(userId: string): Promise<Syrup[]> {
 
 export async function getSyrup(userId: string, id: string): Promise<Syrup | null> {
   const rows = await query<SyrupRow>(
-    `SELECT id, name, ingredients, steps, updated_at FROM syrups WHERE user_id = $1 AND id = $2`,
+    `SELECT id, name, color, ingredients, steps, updated_at FROM syrups WHERE user_id = $1 AND id = $2`,
     [userId, id],
   );
   return rows[0] ? toSyrup(rows[0]) : null;
@@ -60,17 +62,17 @@ export async function getSyrup(userId: string, id: string): Promise<Syrup | null
 
 export async function createSyrup(userId: string, input: SyrupInput): Promise<string> {
   const rows = await query<{ id: string }>(
-    `INSERT INTO syrups (user_id, name, ingredients, steps) VALUES ($1, $2, $3::jsonb, $4::jsonb) RETURNING id`,
-    [userId, input.name, JSON.stringify(input.ingredients), JSON.stringify(input.steps)],
+    `INSERT INTO syrups (user_id, name, color, ingredients, steps) VALUES ($1, $2, $3, $4::jsonb, $5::jsonb) RETURNING id`,
+    [userId, input.name, input.color ?? null, JSON.stringify(input.ingredients), JSON.stringify(input.steps)],
   );
   return rows[0].id;
 }
 
 export async function updateSyrup(userId: string, id: string, input: SyrupInput): Promise<boolean> {
   const rows = await query<{ id: string }>(
-    `UPDATE syrups SET name = $3, ingredients = $4::jsonb, steps = $5::jsonb, updated_at = now()
+    `UPDATE syrups SET name = $3, color = COALESCE($4, color), ingredients = $5::jsonb, steps = $6::jsonb, updated_at = now()
      WHERE user_id = $1 AND id = $2 RETURNING id`,
-    [userId, id, input.name, JSON.stringify(input.ingredients), JSON.stringify(input.steps)],
+    [userId, id, input.name, input.color ?? null, JSON.stringify(input.ingredients), JSON.stringify(input.steps)],
   );
   return rows.length > 0;
 }
@@ -91,7 +93,7 @@ function withLiveSyrups(drink: Drink, syrups: Map<string, Syrup>): Drink {
       if (c.type !== "syrup" || !c.syrupId) return c;
       const syrup = syrups.get(c.syrupId);
       if (!syrup) return { ...c, label: c.label.endsWith("(deleted)") ? c.label : `${c.label} (deleted)` };
-      return { ...c, label: syrup.name };
+      return { ...c, label: syrup.name, color: syrup.color };
     }),
   };
 }

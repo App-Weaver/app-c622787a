@@ -10,6 +10,7 @@ import {
   BASE_INGREDIENT_TYPES,
   CUSTOM_TOPPING,
   TOPPINGS,
+  VESSEL_OPTIONS,
   formatGrams,
   getBaseDrink,
   getTopping,
@@ -18,6 +19,7 @@ import {
   totalGrams,
   type BaseIngredientType,
   type DrinkComponent,
+  type Vessel,
 } from "@/lib/drinks/catalog";
 import { AiNotes } from "./AiNotes";
 import { CupVisual, LayerLegend } from "./CupVisual";
@@ -25,7 +27,7 @@ import { btnPrimary, btnSecondary, card, input } from "./ui";
 
 export type BuilderSyrup = { id: string; name: string; color: string };
 
-type Initial = { id?: string; name: string; baseDrink: string; components: DrinkComponent[] };
+type Initial = { id?: string; name: string; baseDrink: string; vessel?: Vessel; components: DrinkComponent[] };
 
 function baseComponents(key: string, prefix: string): DrinkComponent[] {
   return getBaseDrink(key).ingredients.map((ing, i) => ({
@@ -64,6 +66,9 @@ export function DrinkBuilder({ syrups, initial }: { syrups: BuilderSyrup[]; init
     initial?.components ?? baseComponents(BASE_DRINKS[0].key, "base"),
   );
   const [name, setName] = useState(initial?.name ?? "");
+  const [vesselChoice, setVesselChoice] = useState<Vessel | null>(
+    initial?.vessel && initial.vessel !== getBaseDrink(initial.baseDrink).vessel ? initial.vessel : null,
+  );
   const [syrupChoice, setSyrupChoice] = useState(syrups[0]?.id ?? "");
   const [syrupGrams, setSyrupGrams] = useState(15);
   const [toppingChoice, setToppingChoice] = useState(TOPPINGS[0].key);
@@ -74,6 +79,7 @@ export function DrinkBuilder({ syrups, initial }: { syrups: BuilderSyrup[]; init
   const [error, setError] = useState<string | null>(null);
 
   const base = getBaseDrink(baseDrink);
+  const vessel = vesselChoice ?? base.vessel;
   const layers = useMemo(() => toLayers(components), [components]);
   const total = totalGrams(components);
 
@@ -132,7 +138,7 @@ export function DrinkBuilder({ syrups, initial }: { syrups: BuilderSyrup[]; init
       return;
     }
     setSaving(true);
-    const result = await saveDrinkAction(initial?.id ?? null, { name, baseDrink, components });
+    const result = await saveDrinkAction(initial?.id ?? null, { name, baseDrink, vessel, components });
     if (!result.ok) {
       setError(result.error);
       setSaving(false);
@@ -332,7 +338,26 @@ export function DrinkBuilder({ syrups, initial }: { syrups: BuilderSyrup[]; init
               {formatGrams(total)}
             </span>
           </div>
-          <CupVisual vessel={base.vessel} layers={layers} className="mx-auto mt-2 h-72 w-full" />
+          <CupVisual vessel={vessel} layers={layers} className="mx-auto mt-2 h-72 w-full" />
+          <fieldset className="mt-3">
+            <legend className="sr-only">Cup</legend>
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-roast-50 p-1">
+              {VESSEL_OPTIONS.map((v) => (
+                <button
+                  key={v.key}
+                  type="button"
+                  onClick={() => setVesselChoice(v.key === base.vessel ? null : v.key)}
+                  aria-pressed={vessel === v.key}
+                  title={v.key === base.vessel ? `${v.label} (default for ${base.label.toLowerCase()})` : v.label}
+                  className={`rounded-md px-1 py-1.5 text-xs font-medium transition ${
+                    vessel === v.key ? "bg-white text-roast-900 shadow-sm ring-1 ring-roast-200" : "text-roast-600 hover:text-roast-900"
+                  }`}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <div className="mt-4">
             <LayerLegend layers={layers} />
           </div>

@@ -33,6 +33,10 @@ export const migrations = [
     id: "0002_syrup_color",
     statements: [`ALTER TABLE syrups ADD COLUMN IF NOT EXISTS color text`],
   },
+  {
+    id: "0003_drink_vessel",
+    statements: [`ALTER TABLE drinks ADD COLUMN IF NOT EXISTS vessel text`],
+  },
 ];
 
 /**

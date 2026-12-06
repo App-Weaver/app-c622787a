@@ -46,7 +46,7 @@ export default async function DrinkPage({ params }: { params: Promise<{ id: stri
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <section className={`${card} p-5`}>
-          <CupVisual vessel={base.vessel} layers={layers} className="mx-auto h-80 w-full" />
+          <CupVisual vessel={drink.vessel} layers={layers} className="mx-auto h-80 w-full" />
           <div className="mt-4">
             <LayerLegend layers={layers} />
           </div>

@@ -1,5 +1,18 @@
 export type Vessel = "glass" | "small_glass" | "cup" | "mug";
 
+export const VESSEL_OPTIONS: { key: Vessel; label: string }[] = [
+  { key: "mug", label: "Mug" },
+  { key: "cup", label: "Cup" },
+  { key: "glass", label: "Glass" },
+  { key: "small_glass", label: "Small glass" },
+];
+
+export const VESSEL_KEYS = ["mug", "cup", "glass", "small_glass"] as const satisfies readonly Vessel[];
+
+export function isVessel(value: unknown): value is Vessel {
+  return typeof value === "string" && (VESSEL_KEYS as readonly string[]).includes(value);
+}
+
 export type Texture = "solid" | "crema" | "foam" | "ice" | "powder" | "drizzle" | "cream" | "syrup";
 
 export type BaseIngredientType =

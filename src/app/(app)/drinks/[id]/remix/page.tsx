@@ -28,7 +28,7 @@ export default async function RemixDrinkPage({ params }: { params: Promise<{ id:
       </p>
       <DrinkBuilder
         syrups={syrups.map((s) => ({ id: s.id, name: s.name, color: s.color }))}
-        initial={{ name, baseDrink: drink.baseDrink, components }}
+        initial={{ name, baseDrink: drink.baseDrink, vessel: drink.vessel, components }}
       />
     </div>
   );

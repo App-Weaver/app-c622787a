@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BASE_DRINK_KEYS, HEX_COLOR } from "@/lib/drinks/catalog";
+import { BASE_DRINK_KEYS, HEX_COLOR, VESSEL_KEYS } from "@/lib/drinks/catalog";
 
 const grams = z.coerce.number().finite().min(0).max(5000);
 const color = z.string().regex(HEX_COLOR, "Pick a valid color");
@@ -34,6 +34,7 @@ export const componentSchema = z.object({
 export const drinkInputSchema = z.object({
   name: z.string().trim().min(1, "Name your drink").max(80),
   baseDrink: z.enum(BASE_DRINK_KEYS),
+  vessel: z.enum(VESSEL_KEYS).optional(),
   components: z.array(componentSchema).min(1, "Add at least one ingredient").max(40),
 });
 

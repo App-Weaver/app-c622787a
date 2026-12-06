@@ -1,7 +1,7 @@
 import "server-only";
 import { query } from "@/lib/db";
 import type { DrinkInput, SyrupInput } from "@/lib/validation";
-import { HEX_COLOR, syrupColor, type DrinkComponent } from "@/lib/drinks/catalog";
+import { HEX_COLOR, getBaseDrink, isVessel, syrupColor, type DrinkComponent, type Vessel } from "@/lib/drinks/catalog";
 
 export type Syrup = {
   id: string;
@@ -16,12 +16,13 @@ export type Drink = {
   id: string;
   name: string;
   baseDrink: string;
+  vessel: Vessel;
   components: DrinkComponent[];
   updatedAt: string;
 };
 
 type SyrupRow = { id: string; name: string; color: string | null; ingredients: unknown; steps: unknown; updated_at: string | Date };
-type DrinkRow = { id: string; name: string; base_drink: string; components: unknown; updated_at: string | Date };
+type DrinkRow = { id: string; name: string; base_drink: string; vessel: string | null; components: unknown; updated_at: string | Date };
 
 function toSyrup(row: SyrupRow): Syrup {
   return {
@@ -39,6 +40,7 @@ function toDrink(row: DrinkRow): Drink {
     id: row.id,
     name: row.name,
     baseDrink: row.base_drink,
+    vessel: isVessel(row.vessel) ? row.vessel : getBaseDrink(row.base_drink).vessel,
     components: Array.isArray(row.components) ? (row.components as DrinkComponent[]) : [],
     updatedAt: new Date(row.updated_at).toISOString(),
   };
@@ -101,7 +103,7 @@ function withLiveSyrups(drink: Drink, syrups: Map<string, Syrup>): Drink {
 export async function listDrinks(userId: string): Promise<Drink[]> {
   const [rows, syrups] = await Promise.all([
     query<DrinkRow>(
-      `SELECT id, name, base_drink, components, updated_at FROM drinks WHERE user_id = $1 ORDER BY updated_at DESC`,
+      `SELECT id, name, base_drink, vessel, components, updated_at FROM drinks WHERE user_id = $1 ORDER BY updated_at DESC`,
       [userId],
     ),
     listSyrups(userId),
@@ -113,7 +115,7 @@ export async function listDrinks(userId: string): Promise<Drink[]> {
 export async function getDrink(userId: string, id: string): Promise<{ drink: Drink; syrups: Syrup[] } | null> {
   const [rows, syrups] = await Promise.all([
     query<DrinkRow>(
-      `SELECT id, name, base_drink, components, updated_at FROM drinks WHERE user_id = $1 AND id = $2`,
+      `SELECT id, name, base_drink, vessel, components, updated_at FROM drinks WHERE user_id = $1 AND id = $2`,
       [userId, id],
     ),
     listSyrups(userId),
@@ -125,17 +127,17 @@ export async function getDrink(userId: string, id: string): Promise<{ drink: Dri
 
 export async function createDrink(userId: string, input: DrinkInput): Promise<string> {
   const rows = await query<{ id: string }>(
-    `INSERT INTO drinks (user_id, name, base_drink, components) VALUES ($1, $2, $3, $4::jsonb) RETURNING id`,
-    [userId, input.name, input.baseDrink, JSON.stringify(input.components)],
+    `INSERT INTO drinks (user_id, name, base_drink, vessel, components) VALUES ($1, $2, $3, $4, $5::jsonb) RETURNING id`,
+    [userId, input.name, input.baseDrink, input.vessel ?? null, JSON.stringify(input.components)],
   );
   return rows[0].id;
 }
 
 export async function updateDrink(userId: string, id: string, input: DrinkInput): Promise<boolean> {
   const rows = await query<{ id: string }>(
-    `UPDATE drinks SET name = $3, base_drink = $4, components = $5::jsonb, updated_at = now()
+    `UPDATE drinks SET name = $3, base_drink = $4, vessel = $5, components = $6::jsonb, updated_at = now()
      WHERE user_id = $1 AND id = $2 RETURNING id`,
-    [userId, id, input.name, input.baseDrink, JSON.stringify(input.components)],
+    [userId, id, input.name, input.baseDrink, input.vessel ?? null, JSON.stringify(input.components)],
   );
   return rows.length > 0;
 }

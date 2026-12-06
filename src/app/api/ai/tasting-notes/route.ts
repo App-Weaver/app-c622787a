@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     input,
     instructions: INSTRUCTIONS,
     maxOutputTokens: 200,
-    idempotencyKey: makeIdempotencyKey(user.id, input),
+    idempotencyKey: makeIdempotencyKey("notes", user.id, input),
   });
 
   if (!result.ok) {

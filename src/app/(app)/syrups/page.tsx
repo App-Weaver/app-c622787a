@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { btnPrimary } from "@/components/ui";
+import { btnPrimary, btnSecondary } from "@/components/ui";
 import { listSyrups } from "@/lib/data";
 import { formatGrams, syrupColor } from "@/lib/drinks/catalog";
 import { requireUser } from "@/lib/session";
@@ -16,9 +16,14 @@ export default async function SyrupsPage() {
           <h1 className="text-3xl font-semibold tracking-tight">My Syrups</h1>
           <p className="text-sm text-roast-600">Your personal ingredient database of homemade syrups.</p>
         </div>
-        <Link href="/syrups/new" className={btnPrimary}>
-          + New syrup
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/syrups/import" className={btnSecondary}>
+            AI import
+          </Link>
+          <Link href="/syrups/new" className={btnPrimary}>
+            + New syrup
+          </Link>
+        </div>
       </div>
       {syrups.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-roast-300 bg-white p-12 text-center">

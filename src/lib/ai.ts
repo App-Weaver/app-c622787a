@@ -36,8 +36,8 @@ async function readErrorCode(res: Response): Promise<string | null> {
   return null;
 }
 
-export function makeIdempotencyKey(...parts: string[]): string {
-  return `notes:${createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 48)}`;
+export function makeIdempotencyKey(scope: string, ...parts: string[]): string {
+  return `${scope}:${createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 48)}`;
 }
 
 export async function generateText(params: {
